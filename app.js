@@ -10,7 +10,8 @@ const AppState = {
         enableSound: true,
         alarmSound: 'bell',
         pauseList: false,
-        globalPauseUntil: null
+        globalPauseUntil: null,
+        theme: 'auto'
     },
     currentChildId: null,
     currentTaskId: null,
@@ -29,6 +30,7 @@ const translations = {
         addTask: 'Aufgabe hinzufügen',
         editTask: 'Aufgabe bearbeiten',
         settings: 'Einstellungen',
+        menu: 'Mehr',
         name: 'Name',
         nickname: 'Spitzname',
         language: 'Sprache',
@@ -66,6 +68,41 @@ const translations = {
         bell: 'Glocke',
         beep: 'Piepton',
         chime: 'Klang',
+        importData: 'Importieren',
+        exportData: 'Exportieren',
+        importExportHelp: 'Exportieren speichert die komplette Liste als Datei. Importieren lädt diese Datei wieder in die aktuelle Anwendung.',
+        theme: 'Design',
+        themeAuto: 'Automatisch (System)',
+        themeLight: 'Hell',
+        themeDark: 'Dunkel',
+        pauseListLabel: 'Gesamte Liste pausieren',
+        pauseUntilLabel: 'Pause bis',
+        timeAndReminders: 'Zeit & Erinnerungen',
+        presetWorkdays: 'Wochentage (Mo-Fr)',
+        presetWeekend: 'Wochenende (Sa-So)',
+        presetAll: 'Alle Tage',
+        noChildren: 'Keine Personen hinzugefügt. Klicken Sie auf "Person hinzufügen" um zu beginnen.',
+        noFavorites: 'Keine Favoriten',
+        nameRequired: 'Bitte einen Namen eingeben',
+        taskNameRequired: 'Bitte einen Aufgabennamen eingeben',
+        noPersonSelected: 'Keine Person ausgewählt',
+        taskLocked: 'Diese Aufgabe ist durch eine Abhängigkeit gesperrt',
+        listPaused: 'Die Liste ist gerade pausiert',
+        confirmDeleteTask: 'Sind Sie sicher, dass Sie diese Aufgabe löschen möchten?',
+        confirmDeleteChild: 'Sind Sie sicher, dass Sie diese Person und alle ihre Aufgaben löschen möchten?',
+        pauseEndTitle: 'Pause beenden',
+        pauseStartTitle: 'Für diese Person pausieren',
+        pauseEnded: 'Pause für diese Person beendet',
+        pauseActivatedFor: 'Pause für {name} aktiviert',
+        pauseUntilPrompt: 'Pause bis (JJJJ-MM-TT):',
+        globalPauseMessage: 'Die gesamte Liste ist pausiert bis {date}.',
+        globalPauseMessageNoDate: 'Die gesamte Liste ist pausiert.',
+        personPauseMessage: 'Für {name} ist die Liste pausiert bis {date}.',
+        personPauseMessageNoDate: 'Für {name} ist die Liste pausiert.',
+        listExported: 'Liste exportiert',
+        listImported: 'Liste importiert',
+        importFailed: 'Import fehlgeschlagen: Ungültige Datei',
+        alarmFor: 'Alarm: {task} für {name}',
         monday: 'Montag',
         tuesday: 'Dienstag',
         wednesday: 'Mittwoch',
@@ -98,6 +135,7 @@ const translations = {
         addTask: 'Add Task',
         editTask: 'Edit Task',
         settings: 'Settings',
+        menu: 'More',
         name: 'Name',
         nickname: 'Nickname',
         language: 'Language',
@@ -116,9 +154,9 @@ const translations = {
         reminderType: 'Reminder Type',
         none: 'None',
         fixedTime: 'Fixed Time',
-        deadline: 'Frist',
+        deadline: 'Deadline',
         fixedTimeLabel: 'Fixed Time',
-        deadlineLabel: 'Frist',
+        deadlineLabel: 'Deadline',
         repetition: 'Repetition',
         weekdays: 'Weekdays',
         noRepeat: 'Do not repeat',
@@ -135,6 +173,41 @@ const translations = {
         bell: 'Bell',
         beep: 'Beep',
         chime: 'Chime',
+        importData: 'Import',
+        exportData: 'Export',
+        importExportHelp: 'Export saves the whole list to a file. Import loads such a file back into the app.',
+        theme: 'Theme',
+        themeAuto: 'Auto (system)',
+        themeLight: 'Light',
+        themeDark: 'Dark',
+        pauseListLabel: 'Pause entire list',
+        pauseUntilLabel: 'Pause until',
+        timeAndReminders: 'Time & Reminders',
+        presetWorkdays: 'Workdays (Mon-Fri)',
+        presetWeekend: 'Weekend (Sat-Sun)',
+        presetAll: 'Every day',
+        noChildren: 'No people added yet. Click "Add Person" to get started.',
+        noFavorites: 'No favorites',
+        nameRequired: 'Please enter a name',
+        taskNameRequired: 'Please enter a task name',
+        noPersonSelected: 'No person selected',
+        taskLocked: 'This task is locked by a dependency',
+        listPaused: 'The list is currently paused',
+        confirmDeleteTask: 'Are you sure you want to delete this task?',
+        confirmDeleteChild: 'Are you sure you want to delete this person and all their tasks?',
+        pauseEndTitle: 'End pause',
+        pauseStartTitle: 'Pause for this person',
+        pauseEnded: 'Pause ended for this person',
+        pauseActivatedFor: 'Pause activated for {name}',
+        pauseUntilPrompt: 'Pause until (YYYY-MM-DD):',
+        globalPauseMessage: 'The entire list is paused until {date}.',
+        globalPauseMessageNoDate: 'The entire list is paused.',
+        personPauseMessage: 'The list for {name} is paused until {date}.',
+        personPauseMessageNoDate: 'The list for {name} is paused.',
+        listExported: 'List exported',
+        listImported: 'List imported',
+        importFailed: 'Import failed: invalid file',
+        alarmFor: 'Alarm: {task} for {name}',
         monday: 'Monday',
         tuesday: 'Tuesday',
         wednesday: 'Wednesday',
@@ -167,6 +240,7 @@ const translations = {
         addTask: "Ajouter une tâche",
         editTask: "Modifier la tâche",
         settings: "Paramètres",
+        menu: "Plus",
         name: "Nom",
         nickname: "Surnom",
         language: "Langue",
@@ -204,6 +278,41 @@ const translations = {
         bell: "Cloche",
         beep: "Bip",
         chime: "Carillon",
+        importData: "Importer",
+        exportData: "Exporter",
+        importExportHelp: "Exporter enregistre toute la liste dans un fichier. Importer recharge un tel fichier dans l'application.",
+        theme: "Thème",
+        themeAuto: "Auto (système)",
+        themeLight: "Clair",
+        themeDark: "Sombre",
+        pauseListLabel: "Mettre toute la liste en pause",
+        pauseUntilLabel: "Pause jusqu'au",
+        timeAndReminders: "Heure et rappels",
+        presetWorkdays: "Jours ouvrés (lun-ven)",
+        presetWeekend: "Week-end (sam-dim)",
+        presetAll: "Tous les jours",
+        noChildren: "Aucune personne ajoutée. Cliquez sur « Ajouter une personne » pour commencer.",
+        noFavorites: "Aucun favori",
+        nameRequired: "Veuillez saisir un nom",
+        taskNameRequired: "Veuillez saisir un nom de tâche",
+        noPersonSelected: "Aucune personne sélectionnée",
+        taskLocked: "Cette tâche est verrouillée par une dépendance",
+        listPaused: "La liste est actuellement en pause",
+        confirmDeleteTask: "Voulez-vous vraiment supprimer cette tâche ?",
+        confirmDeleteChild: "Voulez-vous vraiment supprimer cette personne et toutes ses tâches ?",
+        pauseEndTitle: "Fin de la pause",
+        pauseStartTitle: "Mettre cette personne en pause",
+        pauseEnded: "Pause terminée pour cette personne",
+        pauseActivatedFor: "Pause activée pour {name}",
+        pauseUntilPrompt: "Pause jusqu'au (AAAA-MM-JJ) :",
+        globalPauseMessage: "Toute la liste est en pause jusqu'au {date}.",
+        globalPauseMessageNoDate: "Toute la liste est en pause.",
+        personPauseMessage: "La liste de {name} est en pause jusqu'au {date}.",
+        personPauseMessageNoDate: "La liste de {name} est en pause.",
+        listExported: "Liste exportée",
+        listImported: "Liste importée",
+        importFailed: "Échec de l'import : fichier invalide",
+        alarmFor: "Alarme : {task} pour {name}",
         monday: "Lundi",
         tuesday: "Mardi",
         wednesday: "Mercredi",
@@ -252,6 +361,8 @@ const elements = {
 function initApp() {
     loadData();
     setupEventListeners();
+    applyTheme();
+    watchSystemTheme();
     updateUI();
     startAlarmChecker();
 }
@@ -264,6 +375,7 @@ function loadData() {
 
     if (savedChildren) {
         AppState.children = JSON.parse(savedChildren);
+        migrateChildrenCompletion(AppState.children);
     }
 
     if (savedFavorites) {
@@ -294,6 +406,7 @@ function normalizeImportedData(payload) {
 
     const data = payload.data || payload;
     const normalizedChildren = Array.isArray(data.children) ? data.children : [];
+    migrateChildrenCompletion(normalizedChildren);
     const normalizedFavorites = Array.isArray(data.favorites) ? data.favorites : [];
     const normalizedSettings = data.settings && typeof data.settings === 'object' ? data.settings : {};
 
@@ -318,7 +431,7 @@ function exportData() {
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-    showNotification('To-Go Liste exportiert');
+    showNotification(getTranslation('listExported'));
 }
 
 function importData() {
@@ -339,9 +452,9 @@ function importData() {
                 AppState.settings = { ...AppState.settings, ...imported.settings };
                 saveData();
                 updateUI();
-                showNotification('To-Go Liste importiert');
+                showNotification(getTranslation('listImported'));
             } catch (error) {
-                showNotification('Import fehlgeschlagen: Ungültige Datei', 'error');
+                showNotification(getTranslation('importFailed'), 'error');
             }
         };
         reader.readAsText(file);
@@ -399,10 +512,18 @@ function setupEventListeners() {
         });
     });
 
+    // Close child menus when clicking anywhere outside them
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.child-controls')) {
+            closeAllChildMenus();
+        }
+    });
+
     // Keyboard shortcuts
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
             closeAllModals();
+            closeAllChildMenus();
         }
     });
 }
@@ -478,6 +599,13 @@ function closeAllModals() {
     AppState.editingTaskId = null;
 }
 
+// Close all open child menus
+function closeAllChildMenus() {
+    document.querySelectorAll('.child-menu.open').forEach(menu => {
+        menu.classList.remove('open');
+    });
+}
+
 // Toggle Favorites Sidebar
 function toggleFavoritesSidebar() {
     elements.favoritesSidebar.classList.toggle('open');
@@ -497,7 +625,7 @@ function addChild() {
     const color = document.getElementById('child-color').value;
 
     if (!name) {
-        showNotification('Please enter a name', 'error');
+        showNotification(getTranslation('nameRequired'), 'error');
         return;
     }
 
@@ -550,12 +678,12 @@ function addTask() {
     const weekdays = Array.from(weekdayCheckboxes).map(cb => cb.value);
 
     if (!name) {
-        showNotification('Please enter a task name', 'error');
+        showNotification(getTranslation('taskNameRequired'), 'error');
         return;
     }
 
     if (!AppState.currentChildId) {
-        showNotification('No person selected', 'error');
+        showNotification(getTranslation('noPersonSelected'), 'error');
         return;
     }
 
@@ -607,7 +735,7 @@ function addTask() {
         noRepeat: noRepeat,
         dependency: dependency || null,
         isFavorite: isFavorite,
-        completed: false,
+        completedDates: {},
         createdAt: new Date().toISOString()
     };
 
@@ -681,7 +809,7 @@ function toggleTaskCompletion(childId, taskId) {
     if (!child) return;
 
     if (isListPausedForChild(child)) {
-        showNotification('Die Liste ist gerade pausiert', 'error');
+        showNotification(getTranslation('listPaused'), 'error');
         return;
     }
 
@@ -690,13 +818,19 @@ function toggleTaskCompletion(childId, taskId) {
 
     // Check if task is locked by dependency
     if (isTaskLocked(childId, taskId)) {
-        showNotification('This task is locked by a dependency', 'error');
+        showNotification(getTranslation('taskLocked'), 'error');
         return;
     }
 
-    task.completed = !task.completed;
+    if (!task.completedDates || typeof task.completedDates !== 'object') {
+        task.completedDates = {};
+    }
 
-    if (task.completed) {
+    const dateKey = getDateKey(new Date());
+    const nowCompleted = !task.completedDates[dateKey];
+    task.completedDates[dateKey] = nowCompleted;
+
+    if (nowCompleted) {
         stopAlarm(child.id, task.id);
     }
     
@@ -706,7 +840,7 @@ function toggleTaskCompletion(childId, taskId) {
     saveData();
     updateUI();
     showNotification(getTranslation(
-        task.completed ? 'notifications.taskCompleted' : 'notifications.notCompleted'
+        nowCompleted ? 'notifications.taskCompleted' : 'notifications.notCompleted'
     ));
 }
 
@@ -721,7 +855,7 @@ function isTaskLocked(childId, taskId) {
     const dependencyTask = child.tasks.find(t => t.id === task.dependency);
     if (!dependencyTask) return false;
 
-    return !dependencyTask.completed;
+    return !isTaskCompleted(dependencyTask);
 }
 
 // Update Dependent Tasks
@@ -733,7 +867,7 @@ function updateDependentTasks(childId) {
     child.tasks.forEach(task => {
         if (task.dependency) {
             const dependencyTask = child.tasks.find(t => t.id === task.dependency);
-            if (dependencyTask && dependencyTask.completed) {
+            if (dependencyTask && isTaskCompleted(dependencyTask)) {
                 // Dependency is completed, so this task should be unlocked
                 // (No action needed as locked state is determined dynamically)
             }
@@ -818,7 +952,7 @@ function prepareAddTaskModal() {
     
     // Populate dependency dropdown
     const dependencySelect = document.getElementById('task-dependency');
-    dependencySelect.innerHTML = '<option value="">Keine Abhängigkeit</option>';
+    dependencySelect.innerHTML = `<option value="">${getTranslation('noDependency')}</option>`;
     
     if (AppState.currentChildId) {
         const child = AppState.children.find(c => c.id === AppState.currentChildId);
@@ -843,6 +977,7 @@ function setReminderVisibility(type) {
 // Prepare Settings Modal
 function prepareSettingsModal() {
     document.getElementById('default-language').value = AppState.settings.defaultLanguage;
+    document.getElementById('theme-select').value = AppState.settings.theme || 'auto';
     document.getElementById('enable-sound').checked = AppState.settings.enableSound;
     document.getElementById('alarm-sound').value = AppState.settings.alarmSound;
     document.getElementById('pause-list').checked = AppState.settings.pauseList;
@@ -868,9 +1003,11 @@ function saveSettings() {
     AppState.settings.alarmSound = document.getElementById('alarm-sound').value;
     AppState.settings.pauseList = document.getElementById('pause-list').checked;
     AppState.settings.globalPauseUntil = document.getElementById('global-pause-until').value || null;
+    AppState.settings.theme = document.getElementById('theme-select').value || 'auto';
     
     saveData();
     closeAllModals();
+    applyTheme();
     showNotification(getTranslation('notifications.settingsSaved'));
     updateUI();
 }
@@ -906,11 +1043,16 @@ function isListPausedForChild(child) {
 
 function getPauseMessage(child) {
     if (AppState.settings.pauseList && isPauseActive(AppState.settings.globalPauseUntil)) {
-        return `Die gesamte Liste ist pausiert${AppState.settings.globalPauseUntil ? ` bis ${formatPauseDate(AppState.settings.globalPauseUntil)}` : ''}.`;
+        return AppState.settings.globalPauseUntil
+            ? formatMessage('globalPauseMessage', { date: formatPauseDate(AppState.settings.globalPauseUntil) })
+            : getTranslation('globalPauseMessageNoDate');
     }
 
     if (child && getChildPauseState(child).isPaused) {
-        return `Für ${child.nickname || child.name} ist die Liste pausiert${child.pauseUntil ? ` bis ${formatPauseDate(child.pauseUntil)}` : ''}.`;
+        const name = child.nickname || child.name;
+        return child.pauseUntil
+            ? formatMessage('personPauseMessage', { name, date: formatPauseDate(child.pauseUntil) })
+            : formatMessage('personPauseMessageNoDate', { name });
     }
 
     return '';
@@ -1021,7 +1163,7 @@ function updateChildrenColumns() {
     if (AppState.children.length === 0) {
         const noChildren = document.createElement('div');
         noChildren.className = 'no-children';
-        noChildren.textContent = 'Keine Personen hinzugefügt. Klicken Sie auf "Person hinzufügen" um zu beginnen.';
+        noChildren.textContent = getTranslation('noChildren');
         elements.childrenContainer.appendChild(noChildren);
     }
 }
@@ -1044,46 +1186,68 @@ function createChildColumn(child) {
     const controls = document.createElement('div');
     controls.className = 'child-controls';
 
-    // Add Task Button
-    const addTaskBtn = document.createElement('button');
-    addTaskBtn.className = 'btn btn-small btn-primary';
-    addTaskBtn.innerHTML = '<i class="fas fa-plus"></i>';
-    addTaskBtn.title = getTranslation('add', child.language);
-    addTaskBtn.addEventListener('click', () => {
+    const paused = isListPausedForChild(child);
+    const pauseState = getChildPauseState(child);
+
+    // Dropdown menu holding all per-person actions
+    const menu = document.createElement('div');
+    menu.className = 'child-menu';
+
+    // Add Task
+    const addMenuItem = document.createElement('button');
+    addMenuItem.className = 'child-menu-item';
+    addMenuItem.innerHTML = '<i class="fas fa-plus"></i> ' + getTranslation('addTask', child.language);
+    addMenuItem.disabled = paused;
+    addMenuItem.addEventListener('click', () => {
+        if (paused) return;
+        closeAllChildMenus();
         AppState.currentChildId = child.id;
         openModal('add-task');
     });
+    menu.appendChild(addMenuItem);
 
-    const pauseChildBtn = document.createElement('button');
-    pauseChildBtn.className = 'btn btn-small btn-warning';
-    pauseChildBtn.innerHTML = `<i class="fas ${getChildPauseState(child).isPaused ? 'fa-play' : 'fa-pause'}"></i>`;
-    pauseChildBtn.title = getChildPauseState(child).isPaused ? 'Pause beenden' : 'Für diese Person pausieren';
-    pauseChildBtn.addEventListener('click', () => toggleChildPause(child));
+    // Pause / Resume
+    const pauseMenuItem = document.createElement('button');
+    pauseMenuItem.className = 'child-menu-item';
+    pauseMenuItem.innerHTML = `<i class="fas ${pauseState.isPaused ? 'fa-play' : 'fa-pause'}"></i> ` +
+        (pauseState.isPaused ? getTranslation('pauseEndTitle', child.language) : getTranslation('pauseStartTitle', child.language));
+    pauseMenuItem.addEventListener('click', () => {
+        closeAllChildMenus();
+        toggleChildPause(child);
+    });
+    menu.appendChild(pauseMenuItem);
 
-    // Edit Child Button
-    const editChildBtn = document.createElement('button');
-    editChildBtn.className = 'btn btn-small btn-secondary';
-    editChildBtn.innerHTML = '<i class="fas fa-edit"></i>';
-    editChildBtn.title = getTranslation('edit', child.language);
-    editChildBtn.addEventListener('click', () => {
+    // Edit
+    const editMenuItem = document.createElement('button');
+    editMenuItem.className = 'child-menu-item';
+    editMenuItem.innerHTML = '<i class="fas fa-edit"></i> ' + getTranslation('edit', child.language);
+    editMenuItem.addEventListener('click', () => {
+        closeAllChildMenus();
         AppState.currentChildId = child.id;
         AppState.editingChildId = child.id;
         openModal('add-child');
     });
+    menu.appendChild(editMenuItem);
 
-    // Delete Child Button
-    const deleteChildBtn = document.createElement('button');
-    deleteChildBtn.className = 'btn btn-small btn-danger';
-    deleteChildBtn.innerHTML = '<i class="fas fa-trash"></i>';
-    deleteChildBtn.title = getTranslation('delete', child.language);
-    deleteChildBtn.addEventListener('click', () => {
+    // Delete
+    const deleteMenuItem = document.createElement('button');
+    deleteMenuItem.className = 'child-menu-item danger';
+    deleteMenuItem.innerHTML = '<i class="fas fa-trash"></i> ' + getTranslation('delete', child.language);
+    deleteMenuItem.addEventListener('click', () => {
+        closeAllChildMenus();
         deleteChild(child.id);
     });
+    menu.appendChild(deleteMenuItem);
 
-    // Language Toggle
+    // Language Toggle inside the menu
+    const langLabel = document.createElement('div');
+    langLabel.className = 'child-menu-label';
+    langLabel.textContent = getTranslation('language', child.language);
+    menu.appendChild(langLabel);
+
     const languageToggle = document.createElement('div');
     languageToggle.className = 'language-toggle';
-    
+
     const languages = [
         { code: 'de', label: 'DE' },
         { code: 'en', label: 'EN' },
@@ -1099,12 +1263,24 @@ function createChildColumn(child) {
         });
         languageToggle.appendChild(langBtn);
     });
+    menu.appendChild(languageToggle);
 
-    controls.appendChild(addTaskBtn);
-    controls.appendChild(pauseChildBtn);
-    controls.appendChild(editChildBtn);
-    controls.appendChild(deleteChildBtn);
-    controls.appendChild(languageToggle);
+    // Single "..." button toggling the menu
+    const menuBtn = document.createElement('button');
+    menuBtn.className = 'btn btn-small btn-secondary child-menu-toggle';
+    menuBtn.innerHTML = '<i class="fas fa-ellipsis-v"></i>';
+    menuBtn.title = getTranslation('menu', child.language);
+    menuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const wasOpen = menu.classList.contains('open');
+        closeAllChildMenus();
+        if (!wasOpen) {
+            menu.classList.add('open');
+        }
+    });
+
+    controls.appendChild(menuBtn);
+    controls.appendChild(menu);
 
     header.appendChild(nameDisplay);
     header.appendChild(controls);
@@ -1113,7 +1289,6 @@ function createChildColumn(child) {
     const taskList = document.createElement('div');
     taskList.className = 'task-list';
 
-    const paused = isListPausedForChild(child);
     if (paused) {
         const pauseNotice = document.createElement('div');
         pauseNotice.className = 'pause-notice';
@@ -1139,20 +1314,8 @@ function createChildColumn(child) {
         }
     }
 
-    // Add Task Button (at bottom)
-    const addTaskButton = document.createElement('button');
-    addTaskButton.className = 'add-task-btn';
-    addTaskButton.innerHTML = '<i class="fas fa-plus"></i> ' + getTranslation('add', child.language);
-    addTaskButton.disabled = paused;
-    addTaskButton.addEventListener('click', () => {
-        if (paused) return;
-        AppState.currentChildId = child.id;
-        openModal('add-task');
-    });
-
     column.appendChild(header);
     column.appendChild(taskList);
-    column.appendChild(addTaskButton);
 
     return column;
 }
@@ -1160,7 +1323,7 @@ function createChildColumn(child) {
 // Create Task Element
 function createTaskElement(child, task) {
     const taskElement = document.createElement('div');
-    taskElement.className = `task-item ${task.type} ${task.completed ? 'completed' : ''} ${isTaskLocked(child.id, task.id) ? 'locked' : ''}`;
+    taskElement.className = `task-item ${task.type} ${isTaskCompleted(task) ? 'completed' : ''} ${isTaskLocked(child.id, task.id) ? 'locked' : ''}`;
     taskElement.dataset.taskId = task.id;
 
     // Checkbox
@@ -1169,7 +1332,7 @@ function createTaskElement(child, task) {
 
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
-    checkbox.checked = task.completed;
+    checkbox.checked = isTaskCompleted(task);
     checkbox.addEventListener('change', () => {
         toggleTaskCompletion(child.id, task.id);
     });
@@ -1225,7 +1388,7 @@ function createTaskElement(child, task) {
     deleteTaskBtn.title = getTranslation('delete', child.language);
     deleteTaskBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (window.confirm('Sind Sie sicher, dass Sie diese Aufgabe löschen möchten?')) {
+        if (window.confirm(getTranslation('confirmDeleteTask'))) {
             deleteTask(child.id, task.id);
         }
     });
@@ -1313,7 +1476,7 @@ function updateFavoritesSidebar() {
     if (AppState.favorites.length === 0) {
         const noFavorites = document.createElement('div');
         noFavorites.className = 'no-favorites';
-        noFavorites.textContent = 'Keine Favoriten';
+        noFavorites.textContent = getTranslation('noFavorites');
         elements.favoritesList.appendChild(noFavorites);
     } else {
         AppState.favorites.forEach(favorite => {
@@ -1354,7 +1517,7 @@ function updateFavoritesSidebar() {
 
             const favoriteType = document.createElement('div');
             favoriteType.className = 'favorite-type';
-            favoriteType.textContent = favorite.type === 'mandatory' ? 'Pflicht' : 'Freiwillig';
+            favoriteType.textContent = getTranslation(favorite.type === 'mandatory' ? 'mandatory' : 'voluntary');
 
             favoriteElement.appendChild(favoriteName);
             favoriteElement.appendChild(favoriteType);
@@ -1371,11 +1534,11 @@ function toggleChildPause(child) {
         child.pauseUntil = null;
         saveData();
         updateUI();
-        showNotification('Pause für diese Person beendet');
+        showNotification(getTranslation('pauseEnded'));
         return;
     }
 
-    const pauseUntil = window.prompt('Pause bis (JJJJ-MM-TT):', getDefaultPauseDate());
+    const pauseUntil = window.prompt(getTranslation('pauseUntilPrompt'), getDefaultPauseDate());
     if (!pauseUntil) {
         return;
     }
@@ -1384,7 +1547,7 @@ function toggleChildPause(child) {
     child.pauseUntil = pauseUntil;
     saveData();
     updateUI();
-    showNotification(`Pause für ${child.nickname || child.name} aktiviert`);
+    showNotification(formatMessage('pauseActivatedFor', { name: child.nickname || child.name }));
 }
 
 function getDefaultPauseDate() {
@@ -1394,7 +1557,7 @@ function getDefaultPauseDate() {
 }
 
 function deleteChild(childId) {
-    if (confirm('Sind Sie sicher, dass Sie diese Person und alle ihre Tasks löschen möchten?')) {
+    if (confirm(getTranslation('confirmDeleteChild'))) {
         AppState.children = AppState.children.filter(child => child.id !== childId);
         saveData();
         updateUI();
@@ -1416,6 +1579,61 @@ function changeChildLanguage(childId, language) {
 function updateLanguage() {
     document.documentElement.lang = AppState.settings.defaultLanguage;
     document.title = getTranslation('appTitle');
+    applyStaticTranslations();
+}
+
+// Translate all static HTML elements marked with data-i18n
+function applyStaticTranslations() {
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = getTranslation(el.dataset.i18n);
+    });
+}
+
+// Translation with {placeholder} replacement
+function formatMessage(key, params = {}) {
+    let text = getTranslation(key);
+    Object.entries(params).forEach(([name, value]) => {
+        text = text.replace(`{${name}}`, value);
+    });
+    return text;
+}
+
+// Theme handling: 'auto' follows the OS-level prefers-color-scheme
+function getEffectiveTheme() {
+    const theme = AppState.settings.theme || 'auto';
+    if (theme === 'light' || theme === 'dark') return theme;
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        return 'dark';
+    }
+    return 'light';
+}
+
+function applyTheme() {
+    const theme = getEffectiveTheme();
+    const root = document.documentElement;
+    if (root.dataset) {
+        root.dataset.theme = theme;
+    } else if (root.setAttribute) {
+        root.setAttribute('data-theme', theme);
+    }
+    if (root.style) {
+        root.style.colorScheme = theme;
+    }
+}
+
+function watchSystemTheme() {
+    if (!window.matchMedia) return;
+    const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => {
+        if ((AppState.settings.theme || 'auto') === 'auto') {
+            applyTheme();
+        }
+    };
+    if (darkModeQuery.addEventListener) {
+        darkModeQuery.addEventListener('change', onChange);
+    } else if (darkModeQuery.addListener) {
+        darkModeQuery.addListener(onChange);
+    }
 }
 
 // Get Translation
@@ -1452,6 +1670,41 @@ function getCurrentWeekday() {
 function getWeekdayName(dayIndex) {
     const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     return days[dayIndex];
+}
+
+// Get local date key (YYYY-MM-DD) used for per-day completion tracking
+function getDateKey(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+// Check if a task is completed on a specific day
+function isTaskCompleted(task, date = new Date()) {
+    if (!task || !task.completedDates || typeof task.completedDates !== 'object') return false;
+    return Boolean(task.completedDates[getDateKey(date)]);
+}
+
+// Migrate the legacy single `completed` flag to per-day completion (marks the given day)
+function migrateTaskCompletion(task, referenceDate = new Date()) {
+    if (!task || typeof task !== 'object') return;
+    if (!task.completedDates || typeof task.completedDates !== 'object') {
+        task.completedDates = {};
+    }
+    if (task.completed) {
+        task.completedDates[getDateKey(referenceDate)] = true;
+        task.completed = false;
+    }
+}
+
+function migrateChildrenCompletion(children, referenceDate = new Date()) {
+    if (!Array.isArray(children)) return;
+    children.forEach(child => {
+        if (child && Array.isArray(child.tasks)) {
+            child.tasks.forEach(task => migrateTaskCompletion(task, referenceDate));
+        }
+    });
 }
 
 // Generate Unique ID
@@ -1491,7 +1744,7 @@ function getTimeMinutes(timeString) {
 }
 
 function shouldTriggerAlarm(task, currentMinutes, now) {
-    if (!task || task.completed) return false;
+    if (!task || isTaskCompleted(task, now)) return false;
 
     const taskTime = task.reminderType === 'fixed' ? task.fixedTime : task.deadline;
     const taskMinutes = getTimeMinutes(taskTime);
@@ -1594,12 +1847,12 @@ function triggerAlarm(child, task, previewMode = false) {
 
     // Show notification
     if (!previewMode) {
-        showNotification(`Alarm: ${task.name} für ${child.nickname || child.name}`, 'alarm');
+        showNotification(formatMessage('alarmFor', { task: task.name, name: child.nickname || child.name }), 'alarm');
 
         const alarmId = `${child.id}:${task.id}`;
         if (child.id && task.id && !activeAlarmTimers.has(alarmId)) {
             const alarmTimer = setInterval(() => {
-                if (task.completed) {
+                if (isTaskCompleted(task)) {
                     stopAlarm(child.id, task.id);
                     return;
                 }
@@ -1642,6 +1895,13 @@ if (typeof module !== 'undefined' && module.exports) {
         getCurrentWeekday,
         isTaskLocked,
         toggleTaskCompletion,
+        isTaskCompleted,
+        getDateKey,
+        migrateChildrenCompletion,
+        getEffectiveTheme,
+        applyTheme,
+        applyStaticTranslations,
+        formatMessage,
         buildExportPayload,
         normalizeImportedData,
         isPauseActive,

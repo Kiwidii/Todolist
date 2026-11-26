@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <title>Personen To-Do Liste</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -11,19 +12,13 @@
     <div class="app-container">
         <!-- Header -->
         <header class="app-header">
-            <h1>Personen To-Do Liste</h1>
+            <h1 data-i18n="appTitle">Personen To-Do Liste</h1>
             <div class="header-controls">
-                <button id="import-data-btn" class="btn btn-secondary">
-                    <i class="fas fa-file-import"></i> Importieren
-                </button>
-                <button id="export-data-btn" class="btn btn-secondary">
-                    <i class="fas fa-file-export"></i> Exportieren
-                </button>
                 <button id="add-child-btn" class="btn btn-primary">
-                    <i class="fas fa-plus"></i> Person hinzufügen
+                    <i class="fas fa-plus"></i> <span data-i18n="addChild">Person hinzufügen</span>
                 </button>
                 <button id="settings-btn" class="btn btn-secondary">
-                    <i class="fas fa-cog"></i> Einstellungen
+                    <i class="fas fa-cog"></i> <span data-i18n="settings">Einstellungen</span>
                 </button>
             </div>
         </header>
@@ -38,7 +33,7 @@
         <!-- Favorite Tasks Sidebar -->
         <aside class="favorites-sidebar" id="favorites-sidebar">
             <div class="favorites-header">
-                <h3><i class="fas fa-star"></i> Lieblingsaufgaben</h3>
+                <h3><i class="fas fa-star"></i> <span data-i18n="favorites">Lieblingsaufgaben</span></h3>
                 <button id="toggle-favorites" class="btn btn-small">
                     <i class="fas fa-chevron-left"></i>
                 </button>
@@ -52,21 +47,21 @@
         <div id="add-child-modal" class="modal">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2>Person hinzufügen</h2>
+                    <h2 data-i18n="addChild">Person hinzufügen</h2>
                     <button class="close-modal">&times;</button>
                 </div>
                 <div class="modal-body">
                     <form id="add-child-form">
                         <div class="form-group">
-                            <label for="child-name">Name:</label>
+                            <label for="child-name"><span data-i18n="name">Name</span>:</label>
                             <input type="text" id="child-name" required>
                         </div>
                         <div class="form-group">
-                            <label for="child-nickname">Spitzname:</label>
+                            <label for="child-nickname"><span data-i18n="nickname">Spitzname</span>:</label>
                             <input type="text" id="child-nickname">
                         </div>
                         <div class="form-group">
-                            <label for="child-language">Sprache:</label>
+                            <label for="child-language"><span data-i18n="language">Sprache</span>:</label>
                             <select id="child-language">
                                 <option value="de">Deutsch</option>
                                 <option value="en">English</option>
@@ -74,13 +69,13 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="child-color">Farbe:</label>
+                            <label for="child-color"><span data-i18n="color">Farbe</span>:</label>
                             <input type="color" id="child-color" value="#4CAF50">
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary close-modal">Abbrechen</button>
+                    <button type="button" class="btn btn-secondary close-modal"><span data-i18n="cancel">Abbrechen</span></button>
                     <button type="button" class="btn btn-primary" id="confirm-add-child">Hinzufügen</button>
                 </div>
             </div>
@@ -90,126 +85,126 @@
         <div id="add-task-modal" class="modal">
             <div class="modal-content modal-large">
                 <div class="modal-header">
-                    <h2>Aufgabe hinzufügen</h2>
+                    <h2 data-i18n="addTask">Aufgabe hinzufügen</h2>
                     <button class="close-modal">&times;</button>
                 </div>
                 <div class="modal-body">
                     <form id="add-task-form">
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="task-name">Aufgabenname:</label>
+                                <label for="task-name"><span data-i18n="taskName">Aufgabenname</span>:</label>
                                 <input type="text" id="task-name" required>
                             </div>
                             <div class="form-group">
-                                <label for="task-type">Typ:</label>
+                                <label for="task-type"><span data-i18n="taskType">Typ</span>:</label>
                                 <select id="task-type">
-                                    <option value="mandatory">Pflicht</option>
-                                    <option value="voluntary">Freiwillig</option>
+                                    <option value="mandatory" data-i18n="mandatory">Pflicht</option>
+                                    <option value="voluntary" data-i18n="voluntary">Freiwillig</option>
                                 </select>
                             </div>
                         </div>
                         
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="task-description">Beschreibung:</label>
+                                <label for="task-description"><span data-i18n="taskDescription">Beschreibung</span>:</label>
                                 <textarea id="task-description" rows="2"></textarea>
                             </div>
                         </div>
 
                         <div class="form-section">
-                            <h4>Zeit & Erinnerungen</h4>
+                            <h4 data-i18n="timeAndReminders">Zeit & Erinnerungen</h4>
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label for="task-reminder-type">Erinnerungstyp:</label>
+                                    <label for="task-reminder-type"><span data-i18n="reminderType">Erinnerungstyp</span>:</label>
                                     <select id="task-reminder-type">
-                                        <option value="none">Keine</option>
-                                        <option value="fixed">Feste Zeit</option>
-                                        <option value="deadline">Deadline</option>
+                                        <option value="none" data-i18n="none">Keine</option>
+                                        <option value="fixed" data-i18n="fixedTime">Feste Zeit</option>
+                                        <option value="deadline" data-i18n="deadline">Frist</option>
                                     </select>
                                 </div>
                                 <div class="form-group" id="fixed-time-group" style="display: none;">
-                                    <label for="task-fixed-time">Feste Zeit:</label>
+                                    <label for="task-fixed-time"><span data-i18n="fixedTimeLabel">Feste Zeit</span>:</label>
                                     <input type="time" id="task-fixed-time">
                                 </div>
                                 <div class="form-group" id="deadline-group" style="display: none;">
-                                    <label for="task-deadline">Deadline:</label>
+                                    <label for="task-deadline"><span data-i18n="deadlineLabel">Frist</span>:</label>
                                     <input type="time" id="task-deadline">
                                 </div>
                             </div>
                         </div>
 
                         <div class="form-section">
-                            <h4>Wiederholung</h4>
+                            <h4 data-i18n="repetition">Wiederholung</h4>
                             <div class="form-group">
-                                <label>Wochentage:</label>
+                                <label><span data-i18n="weekdays">Wochentage</span>:</label>
                                 <div class="repetition-presets">
-                                    <button type="button" class="preset-btn" onclick="selectPreset('workdays')">Wochentage (Mo-Fr)</button>
-                                    <button type="button" class="preset-btn" onclick="selectPreset('weekend')">Wochenende (Sa-So)</button>
-                                    <button type="button" class="preset-btn" onclick="selectPreset('all')">Alle Tage</button>
+                                    <button type="button" class="preset-btn" onclick="selectPreset('workdays')"><span data-i18n="presetWorkdays">Wochentage (Mo-Fr)</span></button>
+                                    <button type="button" class="preset-btn" onclick="selectPreset('weekend')"><span data-i18n="presetWeekend">Wochenende (Sa-So)</span></button>
+                                    <button type="button" class="preset-btn" onclick="selectPreset('all')"><span data-i18n="presetAll">Alle Tage</span></button>
                                 </div>
                                 <div class="weekday-selector">
                                     <label class="weekday-checkbox">
                                         <input type="checkbox" name="weekday" value="monday" checked> 
-                                        <span>Montag</span>
+                                        <span data-i18n="monday">Montag</span>
                                     </label>
                                     <label class="weekday-checkbox">
                                         <input type="checkbox" name="weekday" value="tuesday"> 
-                                        <span>Dienstag</span>
+                                        <span data-i18n="tuesday">Dienstag</span>
                                     </label>
                                     <label class="weekday-checkbox">
                                         <input type="checkbox" name="weekday" value="wednesday"> 
-                                        <span>Mittwoch</span>
+                                        <span data-i18n="wednesday">Mittwoch</span>
                                     </label>
                                     <label class="weekday-checkbox">
                                         <input type="checkbox" name="weekday" value="thursday"> 
-                                        <span>Donnerstag</span>
+                                        <span data-i18n="thursday">Donnerstag</span>
                                     </label>
                                     <label class="weekday-checkbox">
                                         <input type="checkbox" name="weekday" value="friday"> 
-                                        <span>Freitag</span>
+                                        <span data-i18n="friday">Freitag</span>
                                     </label>
                                     <label class="weekday-checkbox">
                                         <input type="checkbox" name="weekday" value="saturday"> 
-                                        <span>Samstag</span>
+                                        <span data-i18n="saturday">Samstag</span>
                                     </label>
                                     <label class="weekday-checkbox">
                                         <input type="checkbox" name="weekday" value="sunday"> 
-                                        <span>Sonntag</span>
+                                        <span data-i18n="sunday">Sonntag</span>
                                     </label>
                                 </div>
                             </div>
                             <div class="form-group">
                                 <label class="checkbox-label">
                                     <input type="checkbox" id="task-no-repeat"> 
-                                    <span>Nicht wiederholen</span>
+                                    <span data-i18n="noRepeat">Nicht wiederholen</span>
                                 </label>
                             </div>
                         </div>
 
                         <div class="form-section">
-                            <h4>Abhängigkeiten</h4>
+                            <h4 data-i18n="dependencies">Abhängigkeiten</h4>
                             <div class="form-group">
-                                <label for="task-dependency">Abhängig von:</label>
+                                <label for="task-dependency"><span data-i18n="dependentOn">Abhängig von</span>:</label>
                                 <select id="task-dependency">
-                                    <option value="">Keine Abhängigkeit</option>
+                                    <option value="" data-i18n="noDependency">Keine Abhängigkeit</option>
                                     <!-- Will be populated dynamically -->
                                 </select>
                             </div>
                         </div>
 
                         <div class="form-section">
-                            <h4>Favorit</h4>
+                            <h4 data-i18n="favorite">Favorit</h4>
                             <div class="form-group">
                                 <label class="checkbox-label">
                                     <input type="checkbox" id="task-favorite"> 
-                                    <span>Als Favorit markieren</span>
+                                    <span data-i18n="markAsFavorite">Als Favorit markieren</span>
                                 </label>
                             </div>
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary close-modal">Abbrechen</button>
+                    <button type="button" class="btn btn-secondary close-modal"><span data-i18n="cancel">Abbrechen</span></button>
                     <button type="button" class="btn btn-primary" id="confirm-add-task">Hinzufügen</button>
                 </div>
             </div>
@@ -219,12 +214,12 @@
         <div id="settings-modal" class="modal">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2>Einstellungen</h2>
+                    <h2 data-i18n="settings">Einstellungen</h2>
                     <button class="close-modal">&times;</button>
                 </div>
                 <div class="modal-body">
                     <div class="form-group">
-                        <label for="default-language">Standardsprache:</label>
+                        <label for="default-language"><span data-i18n="defaultLanguage">Standardsprache</span>:</label>
                         <select id="default-language">
                             <option value="de">Deutsch</option>
                             <option value="en">English</option>
@@ -232,36 +227,52 @@
                         </select>
                     </div>
                     <div class="form-group">
+                        <label for="theme-select"><span data-i18n="theme">Design</span>:</label>
+                        <select id="theme-select">
+                            <option value="auto" data-i18n="themeAuto">Automatisch (System)</option>
+                            <option value="light" data-i18n="themeLight">Hell</option>
+                            <option value="dark" data-i18n="themeDark">Dunkel</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <label class="checkbox-label">
                             <input type="checkbox" id="enable-sound"> 
-                            <span>Alarme aktivieren</span>
+                            <span data-i18n="enableAlarms">Alarme aktivieren</span>
                         </label>
                     </div>
                     <div class="form-group">
-                        <label for="alarm-sound">Alarmton:</label>
+                        <label for="alarm-sound"><span data-i18n="alarmSound">Alarmton</span>:</label>
                         <select id="alarm-sound">
-                            <option value="bell">Glocke</option>
-                            <option value="beep">Piepton</option>
-                            <option value="chime">Klang</option>
+                            <option value="bell" data-i18n="bell">Glocke</option>
+                            <option value="beep" data-i18n="beep">Piepton</option>
+                            <option value="chime" data-i18n="chime">Klang</option>
                         </select>
                     </div>
                     <div class="form-group">
                         <label class="checkbox-label">
                             <input type="checkbox" id="pause-list"> 
-                            <span>Gesamte Liste pausieren</span>
+                            <span data-i18n="pauseListLabel">Gesamte Liste pausieren</span>
                         </label>
                     </div>
                     <div class="form-group">
-                        <label for="global-pause-until">Pause bis:</label>
+                        <label for="global-pause-until"><span data-i18n="pauseUntilLabel">Pause bis</span>:</label>
                         <input type="date" id="global-pause-until">
                     </div>
-                    <div class="form-group import-export-help">
-                        <p>Exportieren speichert die komplette Liste als Datei. Importieren lädt diese Datei wieder in die aktuelle Anwendung.</p>
+                    <div class="form-group">
+                        <div class="import-export-buttons">
+                            <button type="button" id="import-data-btn" class="btn btn-secondary">
+                                <i class="fas fa-file-import"></i> <span data-i18n="importData">Importieren</span>
+                            </button>
+                            <button type="button" id="export-data-btn" class="btn btn-secondary">
+                                <i class="fas fa-file-export"></i> <span data-i18n="exportData">Exportieren</span>
+                            </button>
+                        </div>
+                        <p class="import-export-help" data-i18n="importExportHelp">Exportieren speichert die komplette Liste als Datei. Importieren lädt diese Datei wieder in die aktuelle Anwendung.</p>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary close-modal">Abbrechen</button>
-                    <button type="button" class="btn btn-primary" id="save-settings">Speichern</button>
+                    <button type="button" class="btn btn-secondary close-modal"><span data-i18n="cancel">Abbrechen</span></button>
+                    <button type="button" class="btn btn-primary" id="save-settings"><span data-i18n="save">Speichern</span></button>
                 </div>
             </div>
         </div>
@@ -270,15 +281,15 @@
         <div id="task-details-modal" class="modal">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h2>Aufgabendetails</h2>
+                    <h2 data-i18n="taskDetails">Aufgabendetails</h2>
                     <button class="close-modal">&times;</button>
                 </div>
                 <div class="modal-body" id="task-details-content">
                     <!-- Task details will be populated dynamically -->
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-danger" id="delete-task-btn">Löschen</button>
-                    <button type="button" class="btn btn-secondary close-modal">Schließen</button>
+                    <button type="button" class="btn btn-danger" id="delete-task-btn"><span data-i18n="delete">Löschen</span></button>
+                    <button type="button" class="btn btn-secondary close-modal"><span data-i18n="close">Schließen</span></button>
                 </div>
             </div>
         </div>

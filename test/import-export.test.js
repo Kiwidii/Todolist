@@ -106,7 +106,8 @@ assert.deepStrictEqual(normalized.settings, {
   enableSound: true,
   alarmSound: 'bell',
   pauseList: false,
-  globalPauseUntil: null
+  globalPauseUntil: null,
+  theme: 'auto'
 });
 
 const exported = buildExportPayload({
