@@ -25,6 +25,7 @@
     --hover-bg-strong: #eee;
     --accent-hover: rgba(76, 175, 80, 0.1);
     --completed-bg: #e8f5e9;
+    --alarm-bg: rgba(244, 67, 54, 0.12);
     --locked-bg: #fff3cd;
     --pause-bg: #fff3cd;
     --pause-border: #ffeeba;
@@ -53,6 +54,7 @@
     --hover-bg-strong: #343a41;
     --accent-hover: rgba(76, 175, 80, 0.15);
     --completed-bg: #1e3325;
+    --alarm-bg: rgba(244, 67, 54, 0.28);
     --locked-bg: #3d3620;
     --pause-bg: #3d3620;
     --pause-border: #5c5326;
@@ -281,6 +283,21 @@ body {
     background: var(--locked-bg);
 }
 
+.task-item.alarm-active {
+    border-color: var(--danger-color);
+    background: var(--alarm-bg);
+    animation: alarmPulse 1s ease-in-out infinite;
+}
+
+@keyframes alarmPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 2px var(--danger-color);
+    }
+    50% {
+        box-shadow: 0 0 14px 4px var(--danger-color);
+    }
+}
+
 .task-checkbox {
     display: flex;
     align-items: center;
@@ -391,6 +408,34 @@ body {
     border-radius: 6px;
     padding: 0.8rem;
     margin-bottom: 0.8rem;
+}
+
+/* Add Task Button (at bottom of column) */
+.add-task-btn {
+    width: 100%;
+    padding: 0.8rem;
+    background: transparent;
+    border: 2px dashed var(--border-color);
+    border-radius: 6px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+}
+
+.add-task-btn:hover:not(:disabled) {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    background: var(--accent-hover);
+}
+
+.add-task-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 /* Child Menu ("..." dropdown) */

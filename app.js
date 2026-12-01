@@ -484,9 +484,17 @@ function setupEventListeners() {
 
     // Add Child Modal
     document.getElementById('confirm-add-child').addEventListener('click', addChild);
+    document.getElementById('add-child-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        addChild();
+    });
 
     // Add Task Modal
     document.getElementById('confirm-add-task').addEventListener('click', addTask);
+    document.getElementById('add-task-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        addTask();
+    });
 
     // Settings Modal
     document.getElementById('save-settings').addEventListener('click', saveSettings);
@@ -1314,8 +1322,20 @@ function createChildColumn(child) {
         }
     }
 
+    // Add Task Button (at bottom)
+    const addTaskButton = document.createElement('button');
+    addTaskButton.className = 'add-task-btn';
+    addTaskButton.innerHTML = '<i class="fas fa-plus"></i> ' + getTranslation('add', child.language);
+    addTaskButton.disabled = paused;
+    addTaskButton.addEventListener('click', () => {
+        if (paused) return;
+        AppState.currentChildId = child.id;
+        openModal('add-task');
+    });
+
     column.appendChild(header);
     column.appendChild(taskList);
+    column.appendChild(addTaskButton);
 
     return column;
 }
@@ -1323,7 +1343,7 @@ function createChildColumn(child) {
 // Create Task Element
 function createTaskElement(child, task) {
     const taskElement = document.createElement('div');
-    taskElement.className = `task-item ${task.type} ${isTaskCompleted(task) ? 'completed' : ''} ${isTaskLocked(child.id, task.id) ? 'locked' : ''}`;
+    taskElement.className = `task-item ${task.type} ${isTaskCompleted(task) ? 'completed' : ''} ${isTaskLocked(child.id, task.id) ? 'locked' : ''} ${isAlarmActiveForTask(child.id, task) ? 'alarm-active' : ''}`;
     taskElement.dataset.taskId = task.id;
 
     // Checkbox
@@ -1862,6 +1882,7 @@ function triggerAlarm(child, task, previewMode = false) {
             if (typeof alarmTimer.unref === 'function') alarmTimer.unref();
             activeAlarmTimers.set(alarmId, alarmTimer);
         }
+        updateUI();
     }
 }
 
@@ -1872,6 +1893,20 @@ function stopAlarm(childId, taskId) {
 
     clearInterval(alarmTimer);
     activeAlarmTimers.delete(alarmId);
+    updateUI();
+}
+
+// Check if an alarm is currently active for a task (sounding now, or fired today and not yet ticked)
+function isAlarmActiveForTask(childId, task) {
+    if (!task) return false;
+    if (activeAlarmTimers.has(`${childId}:${task.id}`)) return true;
+    if (task.lastAlarmAt && !isTaskCompleted(task)) {
+        const lastAlarm = new Date(task.lastAlarmAt);
+        if (!Number.isNaN(lastAlarm.getTime()) && lastAlarm.toDateString() === new Date().toDateString()) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // Initialize Application when DOM is loaded
@@ -1908,6 +1943,8 @@ if (typeof module !== 'undefined' && module.exports) {
         getChildPauseState,
         checkAlarms,
         deleteTask,
-        triggerAlarm
+        triggerAlarm,
+        isAlarmActiveForTask,
+        stopAlarm
     };
 }
