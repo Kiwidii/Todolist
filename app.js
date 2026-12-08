@@ -21,6 +21,11 @@ const AppState = {
 
 const activeAlarmTimers = new Map();
 
+// Rearrange mode state: which column is currently in drag-to-reorder mode
+let rearrangeChildId = null;
+let suppressTaskClick = false;
+let currentDropTarget = null;
+
 // Language Translations
 const translations = {
     de: {
@@ -31,6 +36,7 @@ const translations = {
         editTask: 'Aufgabe bearbeiten',
         settings: 'Einstellungen',
         menu: 'Mehr',
+        rearrangeHint: 'Zum Sortieren ziehen – hier tippen zum Beenden',
         name: 'Name',
         nickname: 'Spitzname',
         language: 'Sprache',
@@ -55,6 +61,7 @@ const translations = {
         repetition: 'Wiederholung',
         weekdays: 'Wochentage',
         noRepeat: 'Nicht wiederholen',
+        dateLabel: 'Datum (einmalig)',
         dependencies: 'Abhängigkeiten',
         dependentOn: 'Abhängig von',
         noDependency: 'Keine Abhängigkeit',
@@ -136,6 +143,7 @@ const translations = {
         editTask: 'Edit Task',
         settings: 'Settings',
         menu: 'More',
+        rearrangeHint: 'Drag to reorder – tap here to finish',
         name: 'Name',
         nickname: 'Nickname',
         language: 'Language',
@@ -160,6 +168,7 @@ const translations = {
         repetition: 'Repetition',
         weekdays: 'Weekdays',
         noRepeat: 'Do not repeat',
+        dateLabel: 'Date (one-time)',
         dependencies: 'Dependencies',
         dependentOn: 'Depends on',
         noDependency: 'No dependency',
@@ -241,6 +250,7 @@ const translations = {
         editTask: "Modifier la tâche",
         settings: "Paramètres",
         menu: "Plus",
+        rearrangeHint: "Glissez pour réorganiser – touchez ici pour terminer",
         name: "Nom",
         nickname: "Surnom",
         language: "Langue",
@@ -265,6 +275,7 @@ const translations = {
         repetition: "Répétition",
         weekdays: "Jours de la semaine",
         noRepeat: "Ne pas répéter",
+        dateLabel: "Date (unique)",
         dependencies: "Dépendances",
         dependentOn: "Dépend de",
         noDependency: "Aucune dépendance",
@@ -374,8 +385,7 @@ function loadData() {
     const savedSettings = localStorage.getItem('todolist_settings');
 
     if (savedChildren) {
-        AppState.children = JSON.parse(savedChildren);
-        migrateChildrenCompletion(AppState.children);
+        AppState.children = normalizeChildrenList(JSON.parse(savedChildren));
     }
 
     if (savedFavorites) {
@@ -399,14 +409,73 @@ function buildExportPayload(state = AppState) {
     };
 }
 
+const ALL_WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+
+// Normalize a task coming from an older version or a hand-edited file
+function normalizeImportedTask(task) {
+    const normalized = { ...task };
+    if (!normalized.id) normalized.id = generateId();
+    if (!Array.isArray(normalized.weekdays) || normalized.weekdays.length === 0) {
+        normalized.weekdays = ALL_WEEKDAYS.slice();
+    }
+    if (!normalized.completedDates || typeof normalized.completedDates !== 'object') {
+        normalized.completedDates = {};
+    }
+    if (normalized.type !== 'mandatory' && normalized.type !== 'voluntary') {
+        normalized.type = 'voluntary';
+    }
+    if (!['none', 'fixed', 'deadline'].includes(normalized.reminderType)) {
+        normalized.reminderType = 'none';
+    }
+    // One-time tasks get a concrete date so they don't reappear every week
+    if (normalized.noRepeat && !normalized.date) {
+        normalized.date = getNextMatchingDate(normalized.weekdays);
+    }
+    if (!normalized.noRepeat) {
+        normalized.date = null;
+    }
+    return normalized;
+}
+
+// Normalize a child/person coming from an older version or a hand-edited file
+function normalizeImportedChild(child) {
+    if (!child || typeof child !== 'object') return null;
+    const normalized = { ...child };
+    if (!normalized.id) normalized.id = generateId();
+    if (!normalized.name) normalized.name = normalized.nickname || 'Person';
+    if (!normalized.nickname) normalized.nickname = normalized.name;
+    if (!normalized.language) normalized.language = AppState.settings.defaultLanguage || 'de';
+    if (!normalized.color) normalized.color = '#4CAF50';
+    const tasks = Array.isArray(normalized.tasks) ? normalized.tasks : [];
+    normalized.tasks = tasks
+        .filter(task => task && typeof task === 'object')
+        .map(normalizeImportedTask);
+    // Drop dependencies pointing at tasks that no longer exist
+    const taskIds = new Set(normalized.tasks.map(task => task.id));
+    normalized.tasks.forEach(task => {
+        if (task.dependency && !taskIds.has(task.dependency)) {
+            task.dependency = null;
+        }
+    });
+    return normalized;
+}
+
+// Normalize a whole children list and migrate legacy completion flags
+function normalizeChildrenList(children) {
+    const normalized = (Array.isArray(children) ? children : [])
+        .map(normalizeImportedChild)
+        .filter(Boolean);
+    migrateChildrenCompletion(normalized);
+    return normalized;
+}
+
 function normalizeImportedData(payload) {
     if (!payload || typeof payload !== 'object') {
         throw new Error('Ungültiger Import-Export-Inhalt');
     }
 
     const data = payload.data || payload;
-    const normalizedChildren = Array.isArray(data.children) ? data.children : [];
-    migrateChildrenCompletion(normalizedChildren);
+    const normalizedChildren = normalizeChildrenList(data.children);
     const normalizedFavorites = Array.isArray(data.favorites) ? data.favorites : [];
     const normalizedSettings = data.settings && typeof data.settings === 'object' ? data.settings : {};
 
@@ -525,11 +594,18 @@ function setupEventListeners() {
         if (!e.target.closest('.child-controls')) {
             closeAllChildMenus();
         }
+        if (rearrangeChildId && !e.target.closest('.child-column.rearranging')) {
+            exitRearrangeMode();
+        }
     });
 
     // Keyboard shortcuts
     document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') {
+            if (rearrangeChildId) {
+                exitRearrangeMode();
+                return;
+            }
             closeAllModals();
             closeAllChildMenus();
         }
@@ -714,6 +790,9 @@ function addTask() {
         task.deadline = reminderType === 'deadline' ? deadline : null;
         task.weekdays = weekdays;
         task.noRepeat = noRepeat;
+        task.date = noRepeat
+            ? (task.date && task.date >= getDateKey() ? task.date : getNextMatchingDate(weekdays))
+            : null;
         task.dependency = dependency || null;
         task.isFavorite = isFavorite;
 
@@ -741,6 +820,7 @@ function addTask() {
         deadline: reminderType === 'deadline' ? deadline : null,
         weekdays: weekdays,
         noRepeat: noRepeat,
+        date: noRepeat ? getNextMatchingDate(weekdays) : null,
         dependency: dependency || null,
         isFavorite: isFavorite,
         completedDates: {},
@@ -1122,6 +1202,12 @@ function prepareTaskDetailsModal() {
             <label>${getTranslation('noRepeat', lang)}:</label>
             <p>${task.noRepeat ? getTranslation('yes', lang) : getTranslation('no', lang)}</p>
         </div>
+        ${task.noRepeat && task.date ? `
+        <div class="form-group">
+            <label>${getTranslation('dateLabel', lang)}:</label>
+            <p>${task.date}</p>
+        </div>
+        ` : ''}
         ${task.dependency ? `
         <div class="form-group">
             <label>${getTranslation('dependentOn', lang)}:</label>
@@ -1297,6 +1383,15 @@ function createChildColumn(child) {
     const taskList = document.createElement('div');
     taskList.className = 'task-list';
 
+    if (isRearrangeMode(child.id)) {
+        column.classList.add('rearranging');
+        const hint = document.createElement('div');
+        hint.className = 'rearrange-hint';
+        hint.innerHTML = `<i class="fas fa-grip-lines"></i> ${getTranslation('rearrangeHint', child.language)}`;
+        hint.addEventListener('click', () => exitRearrangeMode());
+        taskList.appendChild(hint);
+    }
+
     if (paused) {
         const pauseNotice = document.createElement('div');
         pauseNotice.className = 'pause-notice';
@@ -1306,7 +1401,7 @@ function createChildColumn(child) {
         // Show tasks that are scheduled for the current day
         const currentWeekday = getCurrentWeekday();
         const todayTasks = child.tasks.filter(task =>
-            Array.isArray(task.weekdays) && task.weekdays.includes(currentWeekday)
+            isTaskVisibleOn(task, currentWeekday)
         );
 
         if (todayTasks.length === 0) {
@@ -1463,7 +1558,155 @@ function createTaskElement(child, task) {
         taskElement.appendChild(dependencyInfo);
     }
 
+    // Clicking anywhere on the task toggles completion (acknowledges an active alarm).
+    // The checkbox handles its own change event, so ignore clicks originating on it.
+    taskElement.addEventListener('click', (e) => {
+        if (e.target === checkbox) return;
+        if (suppressTaskClick) {
+            suppressTaskClick = false;
+            return;
+        }
+        if (rearrangeChildId) return; // in rearrange mode, clicks don't toggle
+        toggleTaskCompletion(child.id, task.id);
+    });
+
+    setupTaskReorder(taskElement, child, task, checkbox);
+
     return taskElement;
+}
+
+// Rearrange mode: long-press (push and hold) enters drag-to-reorder mode
+function isRearrangeMode(childId) {
+    return rearrangeChildId === childId;
+}
+
+function enterRearrangeMode(childId) {
+    rearrangeChildId = childId;
+    updateUI();
+}
+
+function exitRearrangeMode() {
+    rearrangeChildId = null;
+    updateUI();
+}
+
+function setupTaskReorder(taskElement, child, task, checkbox) {
+    let pressTimer = null;
+    let startX = 0;
+    let startY = 0;
+    let dragActive = false;
+    let pointerId = null;
+
+    const cancelPress = () => {
+        if (pressTimer) {
+            clearTimeout(pressTimer);
+            pressTimer = null;
+        }
+    };
+
+    taskElement.addEventListener('pointerdown', (e) => {
+        if (e.target.closest && e.target.closest('button')) return;
+        if (e.target === checkbox) return;
+        if (rearrangeChildId && rearrangeChildId !== child.id) return;
+
+        startX = e.clientX;
+        startY = e.clientY;
+        pointerId = e.pointerId;
+
+        if (!isRearrangeMode(child.id)) {
+            // Push and hold to enter rearrange mode
+            pressTimer = setTimeout(() => {
+                pressTimer = null;
+                suppressTaskClick = true;
+                enterRearrangeMode(child.id);
+            }, 500);
+        }
+    });
+
+    taskElement.addEventListener('pointermove', (e) => {
+        if (pointerId === null || e.pointerId !== pointerId) return;
+
+        if (!isRearrangeMode(child.id)) {
+            // Moved before the long-press delay elapsed: it's a scroll, not a hold
+            if (pressTimer && Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+                cancelPress();
+            }
+            return;
+        }
+
+        if (!dragActive) {
+            if (Math.hypot(e.clientX - startX, e.clientY - startY) < 6) return;
+            dragActive = true;
+            taskElement.classList.add('dragging');
+        }
+
+        taskElement.style.transform = `translateY(${e.clientY - startY}px)`;
+        updateDropIndicator(taskElement, e.clientY);
+    });
+
+    const endPress = () => {
+        cancelPress();
+        if (dragActive) {
+            commitDrop(child, task);
+        }
+        dragActive = false;
+        pointerId = null;
+        taskElement.classList.remove('dragging');
+        taskElement.style.transform = '';
+        clearDropIndicators();
+    };
+
+    taskElement.addEventListener('pointerup', endPress);
+    taskElement.addEventListener('pointercancel', endPress);
+
+    taskElement.addEventListener('contextmenu', (e) => {
+        if (pressTimer || isRearrangeMode(child.id)) {
+            e.preventDefault();
+        }
+    });
+}
+
+// Show where the dragged task would land
+function updateDropIndicator(draggedEl, clientY) {
+    clearDropIndicators();
+    const list = draggedEl.parentElement;
+    if (!list) return;
+
+    const items = Array.from(list.querySelectorAll('.task-item')).filter(el => el !== draggedEl);
+    for (const item of items) {
+        const rect = item.getBoundingClientRect();
+        const mid = rect.top + rect.height / 2;
+        if (clientY < mid) {
+            item.classList.add('drop-before');
+            currentDropTarget = { taskId: item.dataset.taskId, position: 'before' };
+            return;
+        }
+    }
+    if (items.length > 0) {
+        const last = items[items.length - 1];
+        last.classList.add('drop-after');
+        currentDropTarget = { taskId: last.dataset.taskId, position: 'after' };
+    }
+}
+
+function clearDropIndicators() {
+    document.querySelectorAll('.task-item.drop-before, .task-item.drop-after').forEach(el => {
+        el.classList.remove('drop-before', 'drop-after');
+    });
+    currentDropTarget = null;
+}
+
+// Persist the new order
+function commitDrop(child, draggedTask) {
+    if (!currentDropTarget) return;
+    const remaining = child.tasks.filter(t => t.id !== draggedTask.id);
+    let index = remaining.findIndex(t => t.id === currentDropTarget.taskId);
+    if (index === -1) return;
+    if (currentDropTarget.position === 'after') index += 1;
+    remaining.splice(index, 0, draggedTask);
+    child.tasks = remaining;
+    saveData();
+    updateUI();
 }
 
 // Toggle Favorite
@@ -1706,6 +1949,36 @@ function isTaskCompleted(task, date = new Date()) {
     return Boolean(task.completedDates[getDateKey(date)]);
 }
 
+// Check if a one-time (noRepeat) task has ever been completed
+function hasBeenCompletedOnce(task) {
+    if (!task || !task.completedDates || typeof task.completedDates !== 'object') return false;
+    return Object.values(task.completedDates).some(Boolean);
+}
+
+// First date (YYYY-MM-DD) on or after fromDate whose weekday is in weekdays
+function getNextMatchingDate(weekdays, fromDate = new Date()) {
+    const date = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+    for (let i = 0; i < 7; i++) {
+        const weekday = getWeekdayName(date.getDay()).toLowerCase();
+        if (!Array.isArray(weekdays) || weekdays.length === 0 || weekdays.includes(weekday)) {
+            return getDateKey(date);
+        }
+        date.setDate(date.getDate() + 1);
+    }
+    return getDateKey(fromDate);
+}
+
+// Should a task be shown on the given weekday/date?
+// One-time (noRepeat) tasks appear only on their assigned date and only until completed once.
+function isTaskVisibleOn(task, weekday, dateKey = getDateKey()) {
+    if (!Array.isArray(task.weekdays) || !task.weekdays.includes(weekday)) return false;
+    if (task.noRepeat) {
+        if (hasBeenCompletedOnce(task)) return false;
+        if (task.date && task.date !== dateKey) return false;
+    }
+    return true;
+}
+
 // Migrate the legacy single `completed` flag to per-day completion (marks the given day)
 function migrateTaskCompletion(task, referenceDate = new Date()) {
     if (!task || typeof task !== 'object') return;
@@ -1801,7 +2074,7 @@ function checkAlarms() {
 
         child.tasks.forEach(task => {
             // Check if task is for today
-            if (!Array.isArray(task.weekdays) || !task.weekdays.includes(currentWeekday)) return;
+            if (!isTaskVisibleOn(task, currentWeekday)) return;
 
             if (task.reminderType === 'fixed' && shouldTriggerAlarm(task, currentMinutes, now)) {
                 triggerAlarm(child, task);
