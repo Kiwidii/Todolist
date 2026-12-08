@@ -259,6 +259,8 @@ body {
     margin-bottom: 0.5rem;
     transition: all 0.2s ease;
     position: relative;
+    cursor: pointer;
+    user-select: none;
 }
 
 .task-item:hover {
@@ -283,6 +285,44 @@ body {
     background: var(--locked-bg);
 }
 
+/* Compact (about half-height) rendering for done and locked tasks */
+.task-item.completed,
+.task-item.locked {
+    padding: 0.35rem 0.6rem;
+    margin-bottom: 0.25rem;
+    font-size: 0.85rem;
+    line-height: 1.3;
+}
+
+.task-item.completed .task-checkbox,
+.task-item.locked .task-checkbox {
+    margin-bottom: 0;
+}
+
+.task-item.completed .task-checkbox input[type="checkbox"],
+.task-item.locked .task-checkbox input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+}
+
+.task-item.completed .task-description,
+.task-item.completed .dependency-info,
+.task-item.locked .task-description,
+.task-item.locked .dependency-info {
+    display: none;
+}
+
+.task-item.completed .task-meta,
+.task-item.locked .task-meta {
+    font-size: 0.65rem;
+}
+
+.task-item.completed .task-actions button,
+.task-item.locked .task-actions button {
+    font-size: 0.7rem;
+    padding: 0.1rem 0.25rem;
+}
+
 .task-item.alarm-active {
     border-color: var(--danger-color);
     background: var(--alarm-bg);
@@ -296,6 +336,61 @@ body {
     50% {
         box-shadow: 0 0 14px 4px var(--danger-color);
     }
+}
+
+/* Rearrange mode (long-press a task to enter) */
+.child-column.rearranging {
+    outline: 2px dashed var(--primary-color);
+    outline-offset: -2px;
+    border-radius: 8px;
+}
+
+.child-column.rearranging .task-item {
+    cursor: grab;
+    touch-action: none;
+    padding-left: 1.8rem;
+}
+
+.child-column.rearranging .task-item::before {
+    content: '\f0c9';
+    font-family: 'Font Awesome 6 Free';
+    font-weight: 900;
+    position: absolute;
+    left: 0.5rem;
+    top: 0.85rem;
+    color: var(--text-faint);
+    font-size: 0.85rem;
+}
+
+.task-item.dragging {
+    opacity: 0.85;
+    cursor: grabbing;
+    box-shadow: var(--modal-shadow);
+    z-index: 50;
+}
+
+.task-item.drop-before {
+    box-shadow: 0 -3px 0 0 var(--primary-color);
+}
+
+.task-item.drop-after {
+    box-shadow: 0 3px 0 0 var(--primary-color);
+}
+
+.rearrange-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    margin-bottom: 0.8rem;
+    border: 1px dashed var(--primary-color);
+    border-radius: 6px;
+    background: var(--accent-hover);
+    color: var(--primary-color);
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-align: center;
 }
 
 .task-checkbox {
